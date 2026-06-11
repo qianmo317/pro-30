@@ -1,0 +1,45 @@
+$primary-color: #1890ff;
+$primary-hover: #40a9ff;
+$primary-active: #096dd9;
+$success-color: #52c41a;
+$warning-color: #faad14;
+$error-color: #ff4d4f;
+$info-color: #8c8c8c;
+
+$sidebar-bg: #001529;
+$sidebar-text: #bfcbd9;
+$sidebar-text-active: #fff;
+$sidebar-menu-bg: #000c17;
+$sidebar-submenu-bg: #000c17;
+
+$header-bg: #fff;
+$header-border: #e8e8e8;
+$header-text: #595959;
+
+$content-bg: #f0f2f5;
+$card-bg: #fff;
+$border-color: #e8e8e8;
+
+$text-primary: #262626;
+$text-regular: #595959;
+$text-secondary: #8c8c8c;
+$text-placeholder: #bfbfbf;
+
+$font-size-base: 14px;
+$font-size-sm: 12px;
+$font-size-lg: 16px;
+$font-size-xl: 18px;
+
+$border-radius-sm: 2px;
+$border-radius-base: 4px;
+$border-radius-lg: 8px;
+
+$shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.03), 0 1px 6px -1px rgba(0, 0, 0, 0.02), 0 2px 4px 0 rgba(0, 0, 0, 0.02);
+$shadow-base: 0 1px 2px 0 rgba(0, 0, 0, 0.03), 0 2px 6px -1px rgba(0, 0, 0, 0.02), 0 4px 12px 0 rgba(0, 0, 0, 0.03);
+$shadow-lg: 0 6px 16px 0 rgba(0, 0, 0, 0.08), 0 3px 6px -4px rgba(0, 0, 0, 0.12), 0 9px 28px 8px rgba(0, 0, 0, 0.05);
+
+$sidebar-width: 220px;
+$sidebar-collapsed-width: 64px;
+$header-height: 60px;
+
+$transition-base: all 0.3s cubic-bezier(0.645, 0.045, 0.355, 1);
