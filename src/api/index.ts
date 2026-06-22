@@ -8,7 +8,9 @@ import {
   mockTagCategories,
   mockDashboardStats,
   mockSearch,
-  mockQualityResults
+  mockQualityResults,
+  mockNotifications,
+  mockWatchedTables
 } from '@/mock'
 import type {
   TableInfo,
@@ -22,7 +24,9 @@ import type {
   DashboardStats,
   PageResult,
   SearchParams,
-  MetadataSearchResult
+  MetadataSearchResult,
+  Notification,
+  WatchedTable
 } from '@/types'
 
 function delay<T>(data: T, ms = 300): Promise<T> {
@@ -150,5 +154,87 @@ export const searchApi = {
 export const dashboardApi = {
   getStats(): Promise<DashboardStats> {
     return delay(mockDashboardStats)
+  }
+}
+
+export const notificationApi = {
+  getList(params: { isRead?: boolean; page?: number; pageSize?: number } = {}): Promise<PageResult<Notification>> {
+    const { isRead, page = 1, pageSize = 10 } = params
+    let list = [...mockNotifications].sort((a, b) => 
+      new Date(b.createTime).getTime() - new Date(a.createTime).getTime()
+    )
+    if (isRead !== undefined) {
+      list = list.filter(n => n.isRead === isRead)
+    }
+    const start = (page - 1) * pageSize
+    return delay({
+      list: list.slice(start, start + pageSize),
+      total: list.length,
+      page,
+      pageSize
+    })
+  },
+
+  getUnreadCount(): Promise<number> {
+    return delay(mockNotifications.filter(n => !n.isRead).length)
+  },
+
+  markAsRead(id: string): Promise<boolean> {
+    const notif = mockNotifications.find(n => n.id === id)
+    if (notif) {
+      notif.isRead = true
+      notif.readTime = new Date().toISOString().replace('T', ' ').slice(0, 19)
+    }
+    return delay(true)
+  },
+
+  markAllAsRead(): Promise<boolean> {
+    mockNotifications.forEach(n => {
+      if (!n.isRead) {
+        n.isRead = true
+        n.readTime = new Date().toISOString().replace('T', ' ').slice(0, 19)
+      }
+    })
+    return delay(true)
+  },
+
+  getById(id: string): Promise<Notification | null> {
+    return delay(mockNotifications.find(n => n.id === id) || null)
+  }
+}
+
+export const watchApi = {
+  getWatchedTables(): Promise<WatchedTable[]> {
+    return delay([...mockWatchedTables])
+  },
+
+  isWatching(tableId: string): Promise<boolean> {
+    return delay(mockWatchedTables.some(w => w.tableId === tableId))
+  },
+
+  watchTable(table: TableInfo): Promise<WatchedTable> {
+    const existing = mockWatchedTables.find(w => w.tableId === table.id)
+    if (existing) return delay(existing)
+    
+    const watched: WatchedTable = {
+      id: `watch_${Date.now()}`,
+      tableId: table.id,
+      tableName: table.name,
+      database: table.database,
+      schema: table.schema,
+      description: table.description,
+      watchTime: new Date().toISOString().replace('T', ' ').slice(0, 19)
+    }
+    mockWatchedTables.unshift(watched)
+    return delay(watched)
+  },
+
+  unwatchTable(tableId: string): Promise<boolean> {
+    const idx = mockWatchedTables.findIndex(w => w.tableId === tableId)
+    if (idx >= 0) {
+      mockWatchedTables.splice(idx, 1)
+      return delay(true)
+    }
+    return delay(false)
   }
 }

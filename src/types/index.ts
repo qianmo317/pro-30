@@ -187,3 +187,58 @@ export interface DashboardStats {
   recentUpdates: number
   activeUsers: number
 }
+
+export type ChangeType = 'column_add' | 'column_remove' | 'column_modify' | 'table_modify' | 'tag_change'
+
+export interface ColumnChangeDetail {
+  columnName: string
+  oldValue?: string
+  newValue?: string
+  field: 'name' | 'type' | 'nullable' | 'description' | 'defaultValue'
+}
+
+export interface TableChangeDetail {
+  field: 'name' | 'description' | 'owner' | 'status'
+  oldValue?: string
+  newValue?: string
+}
+
+export interface TagChangeDetail {
+  action: 'add' | 'remove'
+  tag: string
+}
+
+export interface TableChange {
+  id: string
+  tableId: string
+  tableName: string
+  database: string
+  schema: string
+  changeType: ChangeType
+  changeTitle: string
+  changeDetail: string
+  detailData: ColumnChangeDetail | TableChangeDetail | TagChangeDetail
+  impactScope: string[]
+  changeTime: string
+  operator: string
+}
+
+export interface Notification {
+  id: string
+  userId: string
+  changeId: string
+  tableChange: TableChange
+  isRead: boolean
+  readTime?: string
+  createTime: string
+}
+
+export interface WatchedTable {
+  id: string
+  tableId: string
+  tableName: string
+  database: string
+  schema: string
+  description: string
+  watchTime: string
+}

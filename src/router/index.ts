@@ -61,6 +61,12 @@ const routes: RouteRecordRaw[] = [
         name: 'Search',
         component: () => import('@/views/search/index.vue'),
         meta: { title: '元数据搜索', icon: 'Search' }
+      },
+      {
+        path: 'messages',
+        name: 'Messages',
+        component: () => import('@/views/messages/index.vue'),
+        meta: { title: '消息中心', icon: 'Bell', hidden: true }
       }
     ]
   },

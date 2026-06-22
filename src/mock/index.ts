@@ -11,7 +11,10 @@ import type {
   MetadataSearchResult,
   DashboardStats,
   PageResult,
-  SearchParams
+  SearchParams,
+  TableChange,
+  Notification,
+  WatchedTable
 } from '@/types'
 
 const mockDatabases = ['ods', 'dwd', 'dws', 'ads', 'dim']
@@ -291,6 +294,193 @@ export const mockDashboardStats: DashboardStats = {
   recentUpdates: 156,
   activeUsers: 28
 }
+
+export const mockTableChanges: TableChange[] = [
+  {
+    id: 'chg_1',
+    tableId: 'tbl_1',
+    tableName: 'user_info',
+    database: 'ods',
+    schema: 'ods',
+    changeType: 'column_add',
+    changeTitle: '新增字段',
+    changeDetail: '新增字段 remark，用于存储用户备注信息',
+    detailData: {
+      columnName: 'remark',
+      field: 'name',
+      newValue: 'remark'
+    },
+    impactScope: ['user_info', 'dwd_user_info', 'ads_user_profile'],
+    changeTime: '2024-12-10 14:30:00',
+    operator: '张三'
+  },
+  {
+    id: 'chg_2',
+    tableId: 'tbl_1',
+    tableName: 'user_info',
+    database: 'ods',
+    schema: 'ods',
+    changeType: 'column_modify',
+    changeTitle: '修改字段类型',
+    changeDetail: '字段 phone 类型由 varchar(20) 改为 varchar(32)',
+    detailData: {
+      columnName: 'phone',
+      field: 'type',
+      oldValue: 'varchar(20)',
+      newValue: 'varchar(32)'
+    },
+    impactScope: ['user_info', 'dwd_user_info'],
+    changeTime: '2024-12-09 10:15:00',
+    operator: '李四'
+  },
+  {
+    id: 'chg_3',
+    tableId: 'tbl_2',
+    tableName: 'order_info',
+    database: 'ods',
+    schema: 'ods',
+    changeType: 'table_modify',
+    changeTitle: '修改表描述',
+    changeDetail: '表描述由"订单主表"改为"订单主表，存储所有订单核心信息"',
+    detailData: {
+      field: 'description',
+      oldValue: '订单主表',
+      newValue: '订单主表，存储所有订单核心信息'
+    },
+    impactScope: ['order_info'],
+    changeTime: '2024-12-08 16:45:00',
+    operator: '王五'
+  },
+  {
+    id: 'chg_4',
+    tableId: 'tbl_3',
+    tableName: 'order_detail',
+    database: 'ods',
+    schema: 'ods',
+    changeType: 'tag_change',
+    changeTitle: '添加标签',
+    changeDetail: '添加标签「核心数据」',
+    detailData: {
+      action: 'add',
+      tag: '核心数据'
+    },
+    impactScope: ['order_detail'],
+    changeTime: '2024-12-07 11:20:00',
+    operator: '张三'
+  },
+  {
+    id: 'chg_5',
+    tableId: 'tbl_4',
+    tableName: 'product_info',
+    database: 'ods',
+    schema: 'ods',
+    changeType: 'column_remove',
+    changeTitle: '删除字段',
+    changeDetail: '删除字段 deprecated_field，该字段已废弃不再使用',
+    detailData: {
+      columnName: 'deprecated_field',
+      field: 'name',
+      oldValue: 'deprecated_field'
+    },
+    impactScope: ['product_info', 'dwd_product_info', 'dws_sales_stat'],
+    changeTime: '2024-12-06 09:30:00',
+    operator: '赵六'
+  },
+  {
+    id: 'chg_6',
+    tableId: 'tbl_1',
+    tableName: 'user_info',
+    database: 'ods',
+    schema: 'ods',
+    changeType: 'column_modify',
+    changeTitle: '修改字段描述',
+    changeDetail: '字段 email 描述由"邮箱地址"改为"用户注册邮箱，用于找回密码"',
+    detailData: {
+      columnName: 'email',
+      field: 'description',
+      oldValue: '邮箱地址',
+      newValue: '用户注册邮箱，用于找回密码'
+    },
+    impactScope: ['user_info'],
+    changeTime: '2024-12-05 15:00:00',
+    operator: '李四'
+  },
+  {
+    id: 'chg_7',
+    tableId: 'tbl_5',
+    tableName: 'category_info',
+    database: 'ods',
+    schema: 'ods',
+    changeType: 'table_modify',
+    changeTitle: '变更负责人',
+    changeDetail: '负责人由"王五"改为"钱七"',
+    detailData: {
+      field: 'owner',
+      oldValue: '王五',
+      newValue: '钱七'
+    },
+    impactScope: ['category_info'],
+    changeTime: '2024-12-04 14:10:00',
+    operator: '管理员'
+  },
+  {
+    id: 'chg_8',
+    tableId: 'tbl_6',
+    tableName: 'payment_record',
+    database: 'ods',
+    schema: 'ods',
+    changeType: 'tag_change',
+    changeTitle: '移除标签',
+    changeDetail: '移除标签「待治理」',
+    detailData: {
+      action: 'remove',
+      tag: '待治理'
+    },
+    impactScope: ['payment_record'],
+    changeTime: '2024-12-03 10:45:00',
+    operator: '王五'
+  }
+]
+
+export const mockNotifications: Notification[] = mockTableChanges.slice(0, 6).map((change, idx) => ({
+  id: `notif_${idx + 1}`,
+  userId: '1',
+  changeId: change.id,
+  tableChange: change,
+  isRead: idx >= 3,
+  readTime: idx >= 3 ? `2024-12-${String(10 - idx).padStart(2, '0')} 16:00:00` : undefined,
+  createTime: change.changeTime
+}))
+
+export const mockWatchedTables: WatchedTable[] = [
+  {
+    id: 'watch_1',
+    tableId: 'tbl_1',
+    tableName: 'user_info',
+    database: 'ods',
+    schema: 'ods',
+    description: 'user_info表，存储userinfo相关数据',
+    watchTime: '2024-11-01 10:00:00'
+  },
+  {
+    id: 'watch_2',
+    tableId: 'tbl_2',
+    tableName: 'order_info',
+    database: 'ods',
+    schema: 'ods',
+    description: 'order_info表，存储orderinfo相关数据',
+    watchTime: '2024-11-15 14:30:00'
+  },
+  {
+    id: 'watch_3',
+    tableId: 'tbl_4',
+    tableName: 'product_info',
+    database: 'ods',
+    schema: 'ods',
+    description: 'product_info表，存储productinfo相关数据',
+    watchTime: '2024-12-01 09:00:00'
+  }
+]
 
 export function mockSearch(params: SearchParams): PageResult<MetadataSearchResult> {
   const { keyword, type, database, tag, page, pageSize } = params

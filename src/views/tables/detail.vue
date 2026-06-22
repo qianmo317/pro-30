@@ -22,6 +22,10 @@
               <el-icon><StarFilled v-if="isFavorited" /><Star v-else /></el-icon>
               {{ isFavorited ? '已收藏' : '收藏' }}
             </el-button>
+            <el-button :type="isWatching ? 'success' : 'default'" @click="toggleWatch">
+              <el-icon><BellFilled v-if="isWatching" /><Bell v-else /></el-icon>
+              {{ isWatching ? '已关注' : '关注' }}
+            </el-button>
             <el-button type="primary" @click="$router.push({ path: '/lineage', query: { table: table.name } })">
               <el-icon><Share /></el-icon>查看血缘
             </el-button>
@@ -195,18 +199,21 @@ import { useRoute } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import {
   ArrowLeft, Edit, Share, Grid, CircleCheckFilled, CircleCloseFilled,
-  InfoFilled, WarningFilled, Star, StarFilled
+  InfoFilled, WarningFilled, Star, StarFilled, Bell, BellFilled
 } from '@element-plus/icons-vue'
 import type { TableInfo } from '@/types'
 import { tableApi } from '@/api'
 import { useFavoriteStore } from '@/stores/favorite'
+import { useNotificationStore } from '@/stores/notification'
 
 const route = useRoute()
 const favoriteStore = useFavoriteStore()
+const notificationStore = useNotificationStore()
 const table = ref<TableInfo | null>(null)
 const activeTab = ref('columns')
 
 const isFavorited = computed(() => table.value ? favoriteStore.isFavorite(table.value.id) : false)
+const isWatching = computed(() => table.value ? notificationStore.isWatching(table.value.id) : false)
 
 function toggleFavorite() {
   if (!table.value) return
@@ -215,6 +222,19 @@ function toggleFavorite() {
     message: favorited ? '已收藏该数据表' : '已取消收藏',
     type: favorited ? 'success' : 'info'
   })
+}
+
+async function toggleWatch() {
+  if (!table.value) return
+  try {
+    const watched = await notificationStore.toggleWatch(table.value)
+    ElMessage({
+      message: watched ? '已关注该数据表，变更时会通知您' : '已取消关注',
+      type: watched ? 'success' : 'info'
+    })
+  } catch (e) {
+    ElMessage.error('操作失败')
+  }
 }
 
 const statusMap: Record<string, { text: string; class: string }> = {
