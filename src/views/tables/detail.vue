@@ -18,6 +18,10 @@
             <el-button>
               <el-icon><Edit /></el-icon>编辑
             </el-button>
+            <el-button :type="isFavorited ? 'warning' : 'default'" @click="toggleFavorite">
+              <el-icon><StarFilled v-if="isFavorited" /><Star v-else /></el-icon>
+              {{ isFavorited ? '已收藏' : '收藏' }}
+            </el-button>
             <el-button type="primary" @click="$router.push({ path: '/lineage', query: { table: table.name } })">
               <el-icon><Share /></el-icon>查看血缘
             </el-button>
@@ -191,14 +195,27 @@ import { useRoute } from 'vue-router'
 import { ElMessage } from 'element-plus'
 import {
   ArrowLeft, Edit, Share, Grid, CircleCheckFilled, CircleCloseFilled,
-  InfoFilled, WarningFilled
+  InfoFilled, WarningFilled, Star, StarFilled
 } from '@element-plus/icons-vue'
 import type { TableInfo } from '@/types'
 import { tableApi } from '@/api'
+import { useFavoriteStore } from '@/stores/favorite'
 
 const route = useRoute()
+const favoriteStore = useFavoriteStore()
 const table = ref<TableInfo | null>(null)
 const activeTab = ref('columns')
+
+const isFavorited = computed(() => table.value ? favoriteStore.isFavorite(table.value.id) : false)
+
+function toggleFavorite() {
+  if (!table.value) return
+  const favorited = favoriteStore.toggleFavorite(table.value)
+  ElMessage({
+    message: favorited ? '已收藏该数据表' : '已取消收藏',
+    type: favorited ? 'success' : 'info'
+  })
+}
 
 const statusMap: Record<string, { text: string; class: string }> = {
   active: { text: '正常', class: 'success' },

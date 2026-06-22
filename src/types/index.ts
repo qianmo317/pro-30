@@ -45,6 +45,19 @@ export interface ColumnInfo {
   defaultValue?: string
 }
 
+export interface FavoriteItem {
+  id: string
+  name: string
+  database: string
+  schema: string
+  description: string
+  owner: string
+  rows: number
+  updateTime: string
+  status: 'active' | 'inactive' | 'archived'
+  tags: string[]
+}
+
 export interface DictItem {
   id: string
   dictCode: string

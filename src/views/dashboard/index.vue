@@ -20,6 +20,46 @@
       </div>
     </div>
 
+    <div class="card favorites-card mb-24">
+      <div class="flex-between mb-16">
+        <div class="section-title favorites-title" style="margin:0">
+          我的收藏
+          <span class="favorites-count">{{ favoriteStore.favoriteCount }}</span>
+        </div>
+        <el-button link type="primary" @click="$router.push('/tables')">管理数据表</el-button>
+      </div>
+
+      <div v-if="favoriteStore.favorites.length === 0" class="favorites-empty">
+        <el-icon :size="44" color="#faad14"><StarFilled /></el-icon>
+        <p class="favorites-empty__text">还没有收藏的数据表，去把常用的表收藏起来吧</p>
+        <el-button type="primary" @click="$router.push('/tables')">去收藏常用表</el-button>
+      </div>
+
+      <div v-else class="favorites-grid">
+        <div
+          v-for="item in favoriteStore.favorites"
+          :key="item.id"
+          class="favorite-item"
+          @click="$router.push(`/tables/${item.id}`)"
+        >
+          <div class="favorite-item__header">
+            <el-icon :size="18" color="#1890ff"><Grid /></el-icon>
+            <span class="favorite-item__name">{{ item.database }}.{{ item.name }}</span>
+            <span class="status-badge" :class="favoriteStatusMap[item.status].class">
+              {{ favoriteStatusMap[item.status].text }}
+            </span>
+          </div>
+          <p class="favorite-item__desc">{{ item.description }}</p>
+          <div class="favorite-item__footer">
+            <span class="favorite-item__owner">
+              <el-icon><User /></el-icon>{{ item.owner }}
+            </span>
+            <span class="favorite-item__rows">{{ formatNumber(item.rows) }} 行</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
     <el-row :gutter="24" class="mb-24">
       <el-col :span="16">
         <div class="card">
@@ -89,16 +129,24 @@
 <script setup lang="ts">
 import { ref, computed, onMounted } from 'vue'
 import {
-  Grid, Menu, PriceTag, CircleCheck, Top, Bottom
+  Grid, Menu, PriceTag, CircleCheck, Top, Bottom, StarFilled, User
 } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
 import { dashboardApi, tableApi, tagApi } from '@/api'
+import { useFavoriteStore } from '@/stores/favorite'
 import type { DashboardStats, TableInfo, Tag } from '@/types'
 
+const favoriteStore = useFavoriteStore()
 const stats = ref<DashboardStats | null>(null)
 const recentTables = ref<TableInfo[]>([])
 const hotTags = ref<Tag[]>([])
 const qualityPeriod = ref('7')
+
+const favoriteStatusMap: Record<string, { text: string; class: string }> = {
+  active: { text: '正常', class: 'success' },
+  inactive: { text: '停用', class: 'warning' },
+  archived: { text: '已归档', class: 'info' }
+}
 
 const statCards = computed(() => [
   {
@@ -274,6 +322,112 @@ onMounted(async () => {
   font-size: 11px;
   background: rgba(0, 0, 0, 0.08);
   border-radius: 10px;
+}
+
+.favorites-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.favorites-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
+  border-radius: 11px;
+  background: rgba(250, 173, 20, 0.12);
+  color: $warning-color;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.favorites-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 0;
+  gap: 12px;
+
+  &__text {
+    margin: 4px 0 8px;
+    color: $text-secondary;
+    font-size: 14px;
+  }
+}
+
+.favorites-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 16px;
+}
+
+.favorite-item {
+  display: flex;
+  flex-direction: column;
+  padding: 16px;
+  border: 1px solid $border-color;
+  border-radius: $border-radius-lg;
+  cursor: pointer;
+  transition: $transition-base;
+
+  &:hover {
+    border-color: $primary-color;
+    box-shadow: $shadow-base;
+    transform: translateY(-2px);
+  }
+
+  &__header {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-bottom: 10px;
+  }
+
+  &__name {
+    flex: 1;
+    font-size: 14px;
+    font-weight: 600;
+    color: $text-primary;
+    font-family: monospace;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  &__desc {
+    margin: 0 0 12px;
+    font-size: 13px;
+    color: $text-secondary;
+    line-height: 1.5;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  &__footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: auto;
+    font-size: 12px;
+    color: $text-secondary;
+  }
+
+  &__owner {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+  }
+
+  &__rows {
+    color: $text-regular;
+    font-weight: 500;
+  }
 }
 
 @media (max-width: 1200px) {
